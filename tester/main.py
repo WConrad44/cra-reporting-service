@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from threading import Lock
 from urllib.parse import urlparse
+import logging
 import time
 import uuid
 
@@ -12,8 +13,12 @@ from fastapi import FastAPI, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from .config import OWN_SYSTEM_URL, REQUEST_TIMEOUT_SECONDS, TARGET_ACTOR, token_for_target
+from .config import OWN_SYSTEM_URL, REQUEST_TIMEOUT_SECONDS, SETUP_TIMEOUT_SECONDS, TARGET_ACTOR, token_for_target
 from .schemas import SessionRequest, SessionResponse, SuiteReport, TesterSetupRequest
+
+logger = logging.getLogger(__name__)
+# Actual execution order, not numerical order.
+PLANNED_TESTS = tuple(f"AC-{i:02d}" for i in (1, 2, 3, 4, 5, 14, 15, 17, 6, 7, 8, 9, 10, 11, 12, 13, 16, 18))
 
 app = FastAPI(
     title="Team 21 CRA Cross-Team Tester",
@@ -71,6 +76,7 @@ def _request(method: str, target_url: str, path: str, *, json=None, actor=False)
         f"{target_url}{path}",
         headers=_headers(target_url, actor=actor),
         json=json,
+        timeout=SETUP_TIMEOUT_SECONDS if path == "/test/setup" else REQUEST_TIMEOUT_SECONDS,
     )
 
 
@@ -196,8 +202,9 @@ def _run_ac18(target: str) -> dict:
         return _error_result("AC-18", "tester", str(exc))
 
 
-def _run_suite(target: str) -> list[dict]:
-    results: list[dict] = []
+def _run_suite(target: str, results: list[dict] | None = None) -> list[dict]:
+    if results is None:
+        results = []
 
     # AC-01: two valid tickets at a fixed clock have the same receipt time and distinct IDs.
     try:
@@ -810,14 +817,19 @@ def setup(body: TesterSetupRequest):
         source = "system"
         try:
             payload = response.json()
-            message = str(payload.get("message") or payload.get("detail") or payload.get("title") or payload)
-            source = str(payload.get("source") or source)
+            if isinstance(payload, dict):
+                message = str(payload.get("message") or payload.get("detail") or payload.get("title") or payload)
+                if payload.get("source") in {"tester", "system", "communication", "unknown"}:
+                    source = payload["source"]
+            else:
+                message = str(payload)
         except ValueError:
-            message = response.text or f"System setup returned {response.status_code}"
+            message = response.text[:1000] or f"System setup returned {response.status_code}"
         return JSONResponse(status_code=response.status_code, content={"message": message, "source": source})
 
     try:
-        returned_id = response.json().get("session_id")
+        payload = response.json()
+        returned_id = payload.get("session_id") if isinstance(payload, dict) else None
     except ValueError:
         returned_id = None
     if returned_id != session_id:
@@ -828,7 +840,45 @@ def setup(body: TesterSetupRequest):
     return {"session_id": session_id}
 
 
-@app.post("/test/run", response_model=SuiteReport, response_model_exclude_none=True)
+def _target_code_coverage(session: TesterSession) -> dict:
+    unavailable = {
+        "covered": None,
+        "total": None,
+        "basis": "Target code coverage unavailable: no valid target report.",
+    }
+    try:
+        response = _request("GET", session.target_url, f"/test/report?session_id={session.session_id}")
+        if response.status_code != 200:
+            return unavailable
+        measure = response.json()["coverage"]["code"]
+        covered, total, basis = measure["covered"], measure["total"], measure["basis"]
+        if not isinstance(basis, str) or not basis.strip():
+            return unavailable
+        if covered is None and total is None:
+            return {"covered": None, "total": None, "basis": basis}
+        if type(covered) is int and type(total) is int and 0 <= covered <= total:
+            return {"covered": covered, "total": total, "basis": basis}
+    except (httpx.RequestError, ValueError, KeyError, TypeError):
+        pass
+    return unavailable
+
+
+def _complete_results(results: list[dict], aborted: bool) -> list[dict]:
+    by_id = {item["test_id"]: item for item in results}
+    complete = []
+    marked_abort = False
+    for test_id in PLANNED_TESTS:
+        if test_id in by_id:
+            complete.append(by_id[test_id])
+        elif aborted and not marked_abort:
+            complete.append(_error_result(test_id, "tester", "Suite aborted before this test could be evaluated."))
+            marked_abort = True
+        else:
+            complete.append({"test_id": test_id, "outcome": "skip", "message": "Test was not executed."})
+    return complete
+
+
+@app.post("/test/run", response_model=SuiteReport)
 def run(body: SessionRequest):
     with _lock:
         session = _sessions.get(body.session_id)
@@ -844,20 +894,23 @@ def run(body: SessionRequest):
             )
         session.running = True
 
-    results = _run_suite(session.target_url)
-
-    code_measure = {
-        "covered": None,
-        "total": None,
-        "basis": "Target code coverage was unavailable because the target report could not be retrieved.",
-    }
+    results: list[dict] = []
+    aborted = False
     try:
-        coverage_response = _request("GET", session.target_url, f"/test/report?session_id={session.session_id}")
-        if coverage_response.status_code == 200:
-            code_measure = coverage_response.json().get("coverage", {}).get("code", code_measure)
-    except httpx.RequestError:
-        pass
+        results = _run_suite(session.target_url, results)
+    except Exception:
+        logger.exception("Tester suite aborted")
+        aborted = True
 
+    results = _complete_results(results, aborted)
+    try:
+        code_measure = _target_code_coverage(session)
+    except Exception:
+        logger.exception("Unexpected target report processing failure")
+        code_measure = {"covered": None, "total": None, "basis": "Target report processing failed."}
+        aborted = True
+
+    evaluated = {item["test_id"] for item in results if item["outcome"] in {"pass", "fail"}}
     report = {
         "session_id": session.session_id,
         "target_url": session.target_url,
@@ -873,10 +926,10 @@ def run(body: SessionRequest):
                 ),
             },
             "system": {
-                "covered": 18,
+                "covered": len(evaluated),
                 "total": 19,
                 "basis": (
-                    "The Phase 5 Team 21 tester evaluates AC-01 through AC-18. "
+                    "Evaluated AC-01 through AC-18 (pass or fail); errors and skips excluded. "
                     "AC-19 restart persistence is a recorded owning-team demonstration."
                 ),
             },
@@ -884,13 +937,17 @@ def run(body: SessionRequest):
     }
 
     if session.target_url.rstrip("/") == OWN_SYSTEM_URL:
+        # Count evidence actually evaluated in this suite; separate interface
+        # regression tests and the manual restart demonstration do not count.
+        covered_design = int(code_measure["covered"] is not None) + int("AC-18" in evaluated)
         report["coverage"]["model"] = {
-            "covered": 3,
+            "covered": covered_design,
             "total": 4,
             "basis": (
-                "Phase 5 design requirements DR-01..DR-04 in "
-                "docs/phase5-design.md; automated tests cover DR-02, DR-03, "
-                "and DR-04. DR-01 is verified by the AC-19 restart demonstration."
+                "Phase 5 DR-01..DR-04: "
+                "https://github.com/WConrad44/cra-reporting-service/blob/main/docs/phase5-design.md; "
+                "DR-02 evaluated by measured target coverage, DR-04 by AC-18. "
+                "DR-01 and DR-03 require separate restart/interface checks."
             ),
         }
 
@@ -898,10 +955,14 @@ def run(body: SessionRequest):
         session.report = report
         session.finished = True
         session.running = False
-    return report
+    if aborted:
+        return JSONResponse(status_code=500, content={"message": "Tester suite aborted; retrieve the stored report.", "source": "tester"})
+    # Explicit JSON response retains required null coverage counts while
+    # omitting model entirely for cross-team reports.
+    return JSONResponse(content=report)
 
 
-@app.get("/test/report", response_model=SuiteReport, response_model_exclude_none=True)
+@app.get("/test/report", response_model=SuiteReport)
 def report(session_id: str = Query(min_length=1)):
     with _lock:
         session = _sessions.get(session_id)
@@ -915,4 +976,4 @@ def report(session_id: str = Query(min_length=1)):
                 status_code=409,
                 content={"message": "Tester run has not finished", "source": "tester"},
             )
-        return session.report
+        return JSONResponse(content=session.report)
