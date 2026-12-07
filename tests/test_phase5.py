@@ -147,3 +147,28 @@ def test_list_avoids_recursive_fastapi_reencoding(monkeypatch, client):
     assert all(set(item["obligations"]) == {
         "early_warning", "notification", "final_report"
     } for item in listing)
+
+
+def test_overlapping_system_setup_does_not_delete_active_session_data(client):
+    first = "overlap-first-session"
+    second = "overlap-second-session"
+    assert client.post("/test/setup", headers=AUTH_ONLY, json={"session_id": first, "setup": {}}).status_code == 201
+    created = client.post("/tickets", headers=HEADERS, json={
+        "source": "customer", "title": "Preserve active suite",
+        "description": "Second setup must not delete this ticket.",
+        "product": {"manufacturer": "Acme", "name": "Router"},
+    })
+    assert created.status_code == 201
+    blocked = client.post("/test/setup", headers=AUTH_ONLY, json={"session_id": second, "setup": {}})
+    assert blocked.status_code == 409
+    assert blocked.json()["source"] == "system"
+    assert client.get("/tickets/" + created.json()["id"], headers=AUTH_ONLY).status_code == 200
+    report = client.get("/test/report", headers=AUTH_ONLY, params={"session_id": first})
+    assert report.status_code == 200
+    assert client.post("/test/setup", headers=AUTH_ONLY, json={"session_id": second, "setup": {}}).status_code == 201
+    assert client.get("/tickets", headers=AUTH_ONLY).json() == []
+    old_report = client.get("/test/report", headers=AUTH_ONLY, params={"session_id": first})
+    assert old_report.status_code == 200
+    assert old_report.json()["session_id"] == first
+    assert old_report.json()["coverage"]["code"]["covered"] >= report.json()["coverage"]["code"]["covered"]
+    assert client.get("/test/report", headers=AUTH_ONLY, params={"session_id": second}).status_code == 200
