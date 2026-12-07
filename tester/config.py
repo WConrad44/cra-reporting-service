@@ -7,6 +7,8 @@ from urllib.parse import urlparse
 DEFAULT_TARGET_TOKEN = os.getenv("TARGET_API_TOKEN", "")
 TARGET_ACTOR = os.getenv("TARGET_ACTOR", "team21-tester")
 REQUEST_TIMEOUT_SECONDS = float(os.getenv("TARGET_REQUEST_TIMEOUT_SECONDS", "20"))
+# Allow a cold target more time to initialize without replaying destructive setup.
+SETUP_TIMEOUT_SECONDS = float(os.getenv("TARGET_SETUP_TIMEOUT_SECONDS", "120"))
 OWN_SYSTEM_URL = os.getenv(
     "TEAM21_SYSTEM_URL",
     "https://team21-cra-reporting-service.onrender.com",

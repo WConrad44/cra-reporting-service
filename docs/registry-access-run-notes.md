@@ -97,3 +97,13 @@ be supported unless its credential is configured.
 The registry should contain **service and tester base URLs** plus a link to
 this page under Access/Run Notes. Do not substitute the GitHub repository URL
 for either deployed endpoint.
+
+
+## Autograder contract and scheduling
+
+- Intra-pod specification field: https://github.com/team17-ece30861/pod-k-shared/blob/main/spec.md (same for both teams).
+- Keep the registered system and tester base URLs above; no /test or /docs suffix.
+- Tester-to-target setup uses TARGET_SETUP_TIMEOUT_SECONDS (default 120 seconds); project requests use TARGET_REQUEST_TIMEOUT_SECONDS (default 20 seconds). Register measured end-to-end setup and full-suite limits with sufficient cold-start headroom, not just individual HTTP timeouts.
+- A 429 or 502 received from target setup is forwarded to the caller; no blind replay of destructive setup requests. After a failed setup, identify the upstream error before making a fresh session.
+- The Team 21 system permits one active setup/suite until its first system report is retrieved. A competing setup returns structured HTTP 409 instead of resetting the active suite's data. If a caller abandons a session without retrieving its system report, coordinate with the operator to retrieve that report or restart the service only when no suite is running. Direct calls to reset still require coordination.
+- Component coverage is explicitly unavailable until the pod publishes its agreed component list and exercise rules; the report preserves both null count fields. Do not invent coverage counts or treat test outcomes as component coverage.

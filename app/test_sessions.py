@@ -7,7 +7,8 @@ from threading import Lock
 @dataclass
 class SystemTestSession:
     session_id: str
-    ready: bool = True
+    ready: bool = False
+    coverage: dict | None = None
 
 
 _lock = Lock()
@@ -26,3 +27,8 @@ def create_session(session_id: str) -> SystemTestSession:
 def get_session(session_id: str) -> SystemTestSession | None:
     with _lock:
         return _sessions.get(session_id)
+
+
+def remove_session(session_id: str) -> None:
+    with _lock:
+        _sessions.pop(session_id, None)

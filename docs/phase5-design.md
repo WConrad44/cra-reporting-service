@@ -10,7 +10,4 @@ required for Phase 5 model coverage.
 | DR-03 | The Team 21 tester reports system coverage through AC-18 and includes Phase 5 model coverage only when targeting Team 21's own system. | `tests/test_tester_interface.py` and AC-18 |
 | DR-04 | The deployed service satisfies the Pod K performance target at 1,000 stored tickets: p95 of 200 sequential mixed requests is at most one second. | AC-18 performance result |
 
-Model coverage in the tester is therefore based on DR-01 through DR-04. The automated
-tester evaluates DR-02, DR-03, and DR-04. DR-01 requires the owning team's recorded
-restart demonstration (AC-19), so it is intentionally not counted as covered by a normal
-tester run.
+Model coverage in a hosted suite counts DR-02 when a numeric target code measurement is obtained, and DR-04 when AC-18 is evaluated (pass or fail). DR-03 is exercised by the separate interface regression tests, and DR-01 by AC-19; neither is claimed as evaluated by the hosted suite. A full hosted self-test normally reports 2/4. Code, component, system and model coverage are separate from acceptance outcomes.
