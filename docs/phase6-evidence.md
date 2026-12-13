@@ -71,9 +71,9 @@ Render connector inspection on December 12, 2026 (configuration snapshot, not sc
 ## Outstanding primary evidence
 
 1. Original Gradescope Phase 5 feedback screenshot/export (redact personal data).
-2. AC-19: original prepare/verify terminal logs and Render web-service restart event between the two timestamps. Historical operator-reported pass is recorded; screenshot and original matched transcript are not attached here. See [procedure](phase5-operations.md) and [script](../scripts/ac19_restart_check.py).
+2. AC-19 historical evidence is now complete: [prepare, saved state, verification and matching Render deployment metadata](evidence/phase6/README.md). Application logs have expired; deployment metadata independently corroborates the intervening redeployment. This does not establish final-release persistence.
 3. Final-release full hosted self/cross-team report JSON and current AC-18/19 results; coordinate before any destructive setup. Do not present historical results as final-release results.
-4. Actual Render configuration screenshots and private DATABASE_URL binding confirmation if requested. No secret values should appear.
+4. System deployment, compute and CI screenshots were supplied by the operator; [transcribed details](evidence/phase6/README.md) are recorded. Original screenshot binaries require separate upload. Tester/database configuration screenshots and private DATABASE_URL binding confirmation remain supplementary. No secret values should appear.
 5. Component coverage definition, production concurrency, failure recovery and comprehensive security testing remain gaps. No invented results.
 
 Q10: AI-assisted changes are traceable through PR 21 and CI. Each teammate must confirm actual personal contribution, review and judgment before submission.
