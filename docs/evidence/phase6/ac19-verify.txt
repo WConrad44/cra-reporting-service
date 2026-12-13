@@ -1,0 +1,2 @@
+VERIFY UTC: 2026-11-22 21:51:39
+AC-19 PASSED: ticket, recorded report, and audit history survived the service restart unchanged.

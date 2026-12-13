@@ -17,9 +17,9 @@ GitHub access.
 | Team 21 tester health | https://cra-phase3-tester.onrender.com/health | Public `GET`; expect `{"status":"ok"}` |
 
 If a browser shows **401 Unauthorized** or **Not authorized** after clicking a
-protected system endpoint, this is expected without a bearer token. The system
-requires `Authorization: Bearer <token>` for all endpoints except
-`GET /health`; ticket-changing calls also require nonblank `X-Actor`.
+protected system endpoint, this is expected without a bearer token. The system's protected project and test endpoints require
+`Authorization: Bearer <token>`; ticket-changing calls also require nonblank `X-Actor`.
+`GET /health`, `/docs`, and `/openapi.json` are public.
 Do not put any bearer token in the public registry, GitHub source, screenshots
 or chat messages. Get the target system's evaluation credential through the
 authorized team/course channel.
@@ -49,9 +49,9 @@ will not start a test.
 
    Execute **once** and let the request complete. The tester returns an
    acceptance report containing per-AC outcomes and coverage. This can take
-   several minutes, particularly on a small/free tester instance.
+   several minutes. Both services now use Starter (0.5 CPU / 512 MB); the tester was upgraded December 10, 2026.
 4. To retrieve an already finished report, expand **GET /test/report** and
-   enter the same `session_id` in its query parameter.
+   enter the same `session_id` in its query parameter. If the run HTTP call times out, poll this endpoint with the same ID; HTTP 409 means unfinished, HTTP 200 is the completed report, and HTTP 404 means unknown session. Do not issue another run for the same ID or reset the target while it may be running.
 
 **Important:** A test run resets and populates its target evaluation database.
 Coordinate with both teams so no other acceptance or persistence test is
@@ -92,7 +92,7 @@ be supported unless its credential is configured.
   Team 21 tester against Team 17: 18/18; Team 17 tester against Team 21:
   241/241. This particular run used the **Render-hosted Team 21 tester** for
   the forward direction.
-- [Phase 5 operational guide](phase5-operations.md).
+- [Final Phase 6 operational guide](phase6-operations.md); [historical Phase 5 guide](phase5-operations.md).
 
 The registry should contain **service and tester base URLs** plus a link to
 this page under Access/Run Notes. Do not substitute the GitHub repository URL

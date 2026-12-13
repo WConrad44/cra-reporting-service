@@ -1,0 +1,91 @@
+{
+  "ticket": {
+    "id": "t_d5c26fcd59d8",
+    "source": "external_researcher",
+    "title": "AC-19 restart persistence",
+    "description": "Phase 5 persistence demonstration.",
+    "product": {
+      "manufacturer": "Team 21",
+      "name": "CRA Service",
+      "affected_versions": [
+        "0.5.0"
+      ]
+    },
+    "member_states": [
+      "DE"
+    ],
+    "state": "reportable",
+    "resolution": null,
+    "received_at": "2026-11-22T18:00:00Z",
+    "aware_at": "2026-11-22T17:00:00Z"
+  },
+  "report": {
+    "ticket_id": "t_d5c26fcd59d8",
+    "type": "early_warning",
+    "submitted_at": "2026-11-22T18:00:00Z",
+    "reference": "AC19-EW",
+    "content": {
+      "ticket_id": "t_d5c26fcd59d8",
+      "aware_at": "2026-11-22T17:00:00Z",
+      "product": {
+        "manufacturer": "Team 21",
+        "name": "CRA Service",
+        "affected_versions": [
+          "0.5.0"
+        ]
+      },
+      "member_states": [
+        "DE"
+      ]
+    }
+  },
+  "audit": [
+    {
+      "seq": 1,
+      "at": "2026-11-22T18:00:00Z",
+      "actor": "team21-ac19",
+      "action": "created",
+      "changes": [
+        {
+          "field": "state",
+          "old": null,
+          "new": "received"
+        }
+      ],
+      "reason": null
+    },
+    {
+      "seq": 2,
+      "at": "2026-11-22T18:00:00Z",
+      "actor": "team21-ac19",
+      "action": "triaged",
+      "changes": [
+        {
+          "field": "aware_at",
+          "old": null,
+          "new": "2026-11-22T17:00:00Z"
+        },
+        {
+          "field": "state",
+          "old": "received",
+          "new": "reportable"
+        }
+      ],
+      "reason": "AC-19 persistence demonstration."
+    },
+    {
+      "seq": 3,
+      "at": "2026-11-22T18:00:00Z",
+      "actor": "team21-ac19",
+      "action": "report_submitted",
+      "changes": [
+        {
+          "field": "obligations.early_warning.submitted_at",
+          "old": null,
+          "new": "2026-11-22T18:00:00Z"
+        }
+      ],
+      "reason": null
+    }
+  ]
+}

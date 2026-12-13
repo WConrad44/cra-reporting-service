@@ -1,0 +1,21 @@
+{
+  "source": "Selected Render deployment metadata retrieved via Render list_deploys on December 13, 2026; not application logs",
+  "serviceId": "srv-dbjo9m0473hc73af1g10",
+  "previousDeploy": {
+    "id": "dep-dc1l9e6417fc73bnl9h0",
+    "commit": "d83ec6fadf805f35ffc93c0a94e820fb9b9f0462",
+    "finishedAt": "2026-11-22T20:47:20.836189Z",
+    "updatedAt": "2026-11-22T21:44:41.547826Z",
+    "status": "deactivated"
+  },
+  "matchingDeploy": {
+    "id": "dep-dc1m4dnb9u1s738g0s00",
+    "commit": "e6e16a9e8b429989c2f7d3e2ce5a49e4c17be651",
+    "trigger": "new_commit",
+    "startedAt": "2026-11-22T21:44:22.592162Z",
+    "finishedAt": "2026-11-22T21:44:41.549635Z",
+    "status": "deactivated",
+    "updatedAt": "2026-11-22T22:27:17.527425Z",
+    "message": "Merge pull request #18 from WConrad44/phase5-gradescope-models\n\nDocument as-delivered Phase 5 models for Gradescope"
+  }
+}
