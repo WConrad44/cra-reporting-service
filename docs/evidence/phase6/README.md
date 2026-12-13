@@ -11,4 +11,6 @@ Original operator files: [prepare](ac19-prepare.txt), [expected state](ac19-stat
 - User-provided screenshot 1: canonical system, Docker, main, ffb13ca Live; PR 21 Auto-Deploy duration 35.2s.
 - User-provided screenshot 2: same system, paid $7/month compute tier, 0.5 CPU / 512 MB RAM.
 - User-provided screenshot 3: CI #70, ffb13ca on main, Success, 52s total, test and postgres jobs green. [Original run](https://github.com/WConrad44/cra-reporting-service/actions/runs/47886996171).
-- Screenshot descriptions are transcriptions, not uploaded screenshot binaries. Original screenshots and exported diagram PNGs/PDF are available separately for manual upload. No new test or redeployment was performed.
+- Original screenshots: [system deployment](system-deployment.png), [system compute](system-compute.png), [CI](final-ci.png).
+- Readable exports: [architecture/DFD](architecture-dfd.png), [fault tree](fault-tree.png), [deployment evidence PDF](deployment-evidence.pdf).
+- All six files were uploaded by the operator and their repository presence was verified on December 13. No new test or redeployment was performed.
