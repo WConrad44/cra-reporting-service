@@ -6,7 +6,7 @@ Runtime release: [ffb13cae4be1edd0557e47f171df48376b26868e](https://github.com/W
 
 - [Final models, DFD, fault tree, FMEA, reliability decision](phase6-final-models.md)
 - [Models A–D and historical Model E](phase5-models.md); [field matrix](phase4-models.md)
-- [Design requirements](phase5-design.md), [runbook](phase5-operations.md), [registry/access and run notes](registry-access-run-notes.md)
+- [Design requirements](phase5-design.md), [final Phase 6 runbook](phase6-operations.md), [historical runbook](phase5-operations.md), [registry/access and run notes](registry-access-run-notes.md)
 - [Shared contract 0.3.0](https://github.com/team17-ece30861/pod-k-shared/blob/1d21fbef2e994906e5c77925bb5977e69e47a83c/openapi.yaml)
 - [PR 21: corrective implementation and reviewable diff](https://github.com/WConrad44/cra-reporting-service/pull/21)
 
@@ -53,7 +53,7 @@ Team-provided Gradescope feedback summary (not a staff-issued original export; e
 
 ## Deployment identity (Q5.1, Q5.2)
 
-Render connector inspection on December 12, 2026 (configuration snapshot, not screenshot or load measurement):
+Render connector inspection on December 12–13, 2026 (configuration snapshot, not screenshot or load measurement):
 
 | Field | System | Tester |
 |---|---|---|
@@ -73,7 +73,7 @@ Render connector inspection on December 12, 2026 (configuration snapshot, not sc
 1. Original Gradescope Phase 5 feedback screenshot/export (redact personal data).
 2. AC-19 historical evidence is now complete: [prepare, saved state, verification and matching Render deployment metadata](evidence/phase6/README.md). Application logs have expired; deployment metadata independently corroborates the intervening redeployment. This does not establish final-release persistence.
 3. Final-release full hosted self/cross-team report JSON and current AC-18/19 results; coordinate before any destructive setup. Do not present historical results as final-release results.
-4. System deployment, compute and CI screenshots were supplied by the operator; [transcribed details](evidence/phase6/README.md) are recorded. Original screenshot binaries require separate upload. Tester/database configuration screenshots and private DATABASE_URL binding confirmation remain supplementary. No secret values should appear.
+4. Original system deployment, compute and CI screenshots plus the exported architecture, fault tree and deployment PDF are now [in the evidence folder](evidence/phase6/README.md). Tester/database configuration screenshots and private DATABASE_URL binding confirmation remain supplementary. No secret values should appear.
 5. Component coverage definition, production concurrency, failure recovery and comprehensive security testing remain gaps. No invented results.
 
 Q10: AI-assisted changes are traceable through PR 21 and CI. Each teammate must confirm actual personal contribution, review and judgment before submission.
