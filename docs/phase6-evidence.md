@@ -77,3 +77,7 @@ Render connector inspection on December 12–13, 2026 (configuration snapshot, n
 5. Component coverage definition, production concurrency, failure recovery and comprehensive security testing remain gaps. No invented results.
 
 Q10: AI-assisted changes are traceable through PR 21 and CI. Each teammate must confirm actual personal contribution, review and judgment before submission.
+
+## Primary historical test log excerpts (December 13 supplement)
+
+[Original job-output excerpts and verified artifact archive links](evidence/phase6/primary-test-log-excerpts.md) preserve the reciprocal and self-run result counts, independent functional status matrix, malformed-input status distribution and AC-18 timing by operation, plus final CI/static checks. These are retrieved historical outputs, not newly executed tests. No live service or database was modified.
